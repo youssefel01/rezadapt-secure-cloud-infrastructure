@@ -1,0 +1,14 @@
+services:
+  demo:
+    environment:
+      PGHOST: ${PGHOST:?Set the independent lab database hostname}
+      PGPASSWORD: ${DEMO_DB_PASSWORD:?Set the independent lab probe password}
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /run/demo-certs/db-ca.crt
+    volumes:
+      - type: bind
+        source: ./certs/db-ca.crt
+        target: /run/demo-certs/db-ca.crt
+        read_only: true
+        bind:
+          create_host_path: false

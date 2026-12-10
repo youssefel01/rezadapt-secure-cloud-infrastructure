@@ -1,0 +1,3 @@
+# Teaching example. Replace 192.0.2.20 with the application VM address in your independent lab.
+# Place this rule before broader TCP rules. Retain the local administration rules.
+hostssl    demo_db    demo_probe    192.0.2.20/32    scram-sha-256

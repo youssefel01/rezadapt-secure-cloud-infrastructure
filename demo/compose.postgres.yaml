@@ -1,0 +1,36 @@
+services:
+  demo:
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: demo_db
+      PGUSER: demo_probe
+      PGPASSWORD: ${DEMO_DB_PASSWORD:?Set a demo probe password}
+      PGSSLMODE: disable
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [default, database]
+  db:
+    image: postgres:16.16-bookworm
+    environment:
+      POSTGRES_DB: demo_db
+      POSTGRES_USER: demo_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a demo bootstrap password}
+      DEMO_DB_PASSWORD: ${DEMO_DB_PASSWORD:?Set a demo probe password}
+    volumes:
+      - demo-db:/var/lib/postgresql/data
+      - ./db/init/01-probe.sql:/docker-entrypoint-initdb.d/01-probe.sql:ro
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "demo_admin", "-d", "demo_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+networks:
+  database:
+    internal: true
+
+volumes:
+  demo-db:
